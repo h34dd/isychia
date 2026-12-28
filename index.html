@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="el">
+<head>
+<meta charset="utf-8">
+<title>Ησυχία για Gmail</title>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self'; manifest-src 'self'; connect-src https:; base-uri 'none'; form-action 'none'">
+<meta name="isychia-mode" content="web">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#ffd42a">
+<meta name="apple-mobile-web-app-title" content="Ησυχία">
+<link rel="manifest" href="app.webmanifest">
+<link rel="icon" href="icons/192.png">
+<link rel="apple-touch-icon" href="icons/180.png">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+<header>
+  <div class="top wrap">
+    <strong class="logo"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M3 6h4v20H3zM10 12h4v14h-4zM17 19h4v7h-4zM24 24h6v2h-6z"/></svg>Ησυχία</strong>
+    <span id="mode"></span>
+    <button id="connect" class="ink"></button>
+  </div>
+  <div class="wrap">
+    <h1 id="title">Φόρτωση…</h1>
+    <p id="sub"></p>
+  </div>
+  <div id="noise" class="wrap" role="group" aria-label="Email τον μήνα ανά αποστολέα"></div>
+</header>
+<main class="wrap">
+  <div class="tools">
+    <nav id="tabs" aria-label="Προβολή"></nav>
+    <input id="search" type="search" placeholder="Αναζήτηση αποστολέα" aria-label="Αναζήτηση αποστολέα">
+    <select id="sort" aria-label="Ταξινόμηση">
+      <option value="rate">Πιο συχνοί</option><option value="unread">Λιγότερο ανοιγμένοι</option><option value="last">Πιο πρόσφατοι</option>
+    </select>
+    <select id="months" aria-label="Περίοδος σάρωσης">
+      <option value="3">3 μήνες</option><option value="6">6 μήνες</option><option value="12">12 μήνες</option>
+    </select>
+    <button id="rescan">Νέα σάρωση</button>
+  </div>
+  <div id="bulk"></div>
+  <div class="cols">
+    <section id="list" aria-label="Αποστολείς"></section>
+    <aside id="detail" aria-label="Λεπτομέρειες αποστολέα"></aside>
+  </div>
+</main>
+<div id="toast" role="status"></div>
+<dialog id="setup" aria-labelledby="setup-h">
+  <h2 id="setup-h">Σύνδεση με το Gmail</h2>
+  <div id="setup-body"></div>
+</dialog>
+<script type="module" src="app.js"></script>
+</body>
+</html>
