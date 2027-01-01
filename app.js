@@ -272,12 +272,16 @@ function setup(error) {
       await local.set({ live: true });
       rescan();
     } }, 'Σύνδεση');
-    body = [h('p', {}, 'Χρειάζεται μία φορά ένα δικό σου, δωρεάν κλειδί της Google. Έτσι κανείς άλλος δεν μεσολαβεί στα email σου.'),
+    const foot = [error && h('p', { class: 'err', role: 'alert' }, error), h('div', { class: 'foot' }, close, go)];
+    if (PRESET) body = [h('p', {}, 'Θα ανοίξει η σελίδα της Google. Τα email σου πηγαίνουν από την Google κατευθείαν σε αυτόν τον browser.'),
+      h('ol', {}, h('li', {}, 'Διάλεξε το Gmail σου.'), h('li', {}, 'Αν δεις «Google hasn’t verified this app», πάτησε Continue.'), h('li', {}, 'Τσέκαρε και τις δύο άδειες.')),
+      h('p', {}, 'Αν δεις «access denied», ζήτησε από όποιον σου έστειλε την εφαρμογή να προσθέσει το Gmail σου.'), ...foot];
+    else body = [h('p', {}, 'Χρειάζεται μία φορά ένα δικό σου, δωρεάν κλειδί της Google. Έτσι κανείς άλλος δεν μεσολαβεί στα email σου.'),
       h('ol', {}, h('li', {}, 'Φτιάξε ένα project και ενεργοποίησε το ', link('https://console.cloud.google.com/apis/library/gmail.googleapis.com', 'Gmail API'), '.'),
         h('li', {}, 'Στο ', link('https://console.cloud.google.com/auth/overview', 'Google Auth Platform'), ' διάλεξε External και πρόσθεσε το Gmail σου στους Test users.'),
         h('li', {}, 'Στο ', link('https://console.cloud.google.com/auth/clients', 'Clients'), ' φτιάξε ένα «Web application» με αυτό το Authorized redirect URI:', h('code', {}, redirectUri())),
         h('li', {}, 'Αντέγραψε εδώ το Client ID (όχι το secret):')),
-      input, error && h('p', { class: 'err', role: 'alert' }, error), h('div', { class: 'foot' }, close, go)];
+      input, ...foot];
   }
   $('setup-body').replaceChildren(...body.filter(Boolean));
   if (!$('setup').open) $('setup').showModal();
@@ -308,7 +312,7 @@ if (EXT || WEB) {
   let fresh = false, problem = '';
   if (WEB) try { fresh = await gmail.finishLogin(); if (fresh) await local.set({ live: true }); } catch (e) { problem = e.message; }
   const st = await local.get(['live', 'scan', 'recs', 'clientId']);
-  clientId = st.clientId || PRESET; gmail.setClient(clientId);
+  clientId = PRESET || st.clientId || ''; gmail.setClient(clientId);
   if (st.live && clientId) {
     live = true; api = gmail; scan = st.scan || scan; recs = st.recs || {};
     // Ό,τι έμεινε στη μέση όταν έκλεισε η καρτέλα δεν θεωρείται ολοκληρωμένο.
