@@ -126,7 +126,15 @@ function toast(text, label, fn, ms = 6000) {
 }
 
 /* ---------- σχεδίαση ---------- */
-const hist = s => { const m = Math.max(...s.hist, 1); return h('div', { class: 'hist', 'aria-hidden': 'true' }, s.hist.map(v => { const i = h('i'); i.style.height = v / m * 100 + '%'; return i; })); };
+const svg = (tag, props, ...kids) => { const e = document.createElementNS('http://www.w3.org/2000/svg', tag); for (const k in props) e.setAttribute(k, props[k]); e.append(...kids); return e; };
+const hist = s => {
+  const m = Math.max(...s.hist, 1), step = 100 / Math.max(1, s.hist.length - 1), y = v => 38 - v / m * 34;
+  const d = s.hist.map((v, i) => i ? `C${(i - .5) * step},${y(s.hist[i - 1])} ${(i - .5) * step},${y(v)} ${i * step},${y(v)}` : `M0,${y(v)}`).join('');
+  return svg('svg', { class: 'hist', viewBox: '0 0 100 40', preserveAspectRatio: 'none', 'aria-hidden': 'true' }, svg('path', { class: 'fill', d: d + 'V40H0Z' }), svg('path', { class: 'line', d }));
+};
+const hash = t => [...t].reduce((a, c) => (a * 31 + c.codePointAt(0)) >>> 0, 7);
+const avatar = (s, box) => h(box ? 'label' : 'span', { class: 'pick p' + hash(s.email) % 4, onclick: box && (e => e.stopPropagation()) },
+  h('span', { 'aria-hidden': 'true' }, [...(s.name.match(/[\p{L}\p{N}]/u)?.[0] || '@')][0].toLocaleUpperCase('el')), box);
 const tag = s => {
   const r = recs[s.email];
   if (errors[s.email]) return h('span', { class: 'tag' }, errors[s.email]);
@@ -152,9 +160,9 @@ const doneText = s => {
 function row(s) {
   const pick = view === 'active';
   return h('div', { class: 'row' + (cur === s.email ? ' on' : ''), onclick: () => open(s) },
-    pick ? h('input', { type: 'checkbox', id: 'c-' + s.email, 'aria-label': 'Επιλογή ' + s.name, checked: sel.has(s.email), onclick: e => { e.stopPropagation(); sel[e.target.checked ? 'add' : 'delete'](s.email); render(); } }) : h('span'),
-    h('button', { class: 'who', id: 'w-' + s.email }, h('b', {}, s.name), pick ? tag(s) || h('span', {}, s.subjects[0]?.text || s.email) : h('span', {}, doneText(s))),
-    hist(s), h('div', { class: 'rate' }, s.count ? [h('b', {}, perMonth(s)), h('span', {}, 'τον μήνα')] : ''), mainAction(s));
+    avatar(s, pick && h('input', { type: 'checkbox', id: 'c-' + s.email, 'aria-label': 'Επιλογή ' + s.name, checked: sel.has(s.email), onclick: e => { e.stopPropagation(); sel[e.target.checked ? 'add' : 'delete'](s.email); render(); } })),
+    h('button', { class: 'who', id: 'w-' + s.email }, h('b', {}, s.name), ...(pick ? [tag(s)].filter(Boolean).concat(tag(s) ? [] : [h('span', { class: 'topic' }, s.subjects[0]?.text || s.email), h('span', { class: 'often' }, `${perMonth(s)} τον μήνα`)]) : [h('span', {}, doneText(s))])),
+    h('div', { class: 'rate' }, s.count ? [h('b', {}, perMonth(s)), ' τον μήνα'] : ''), mainAction(s));
 }
 function open(s) { cur = s.email; $('detail').classList.add('open'); render(); }
 
@@ -175,19 +183,37 @@ function renderDetail(list) {
   ].filter(Boolean));
 }
 
-function renderNoise() {
-  const box = $('noise'), list = [...scan.senders].sort((a, b) => b.rate - a.rate).slice(0, 48), top = list[0]?.rate || 1;
-  const key = list.map(s => s.email).join();
-  if (box.dataset.key !== key) {
-    box.dataset.key = key;
-    box.replaceChildren(...list.map(s => h('button', { onclick: () => { view = stateOf(s); $('search').value = ''; open(s); } }, h('i'))));
-  }
-  list.forEach((s, i) => {
-    const b = box.children[i], quiet = stateOf(s) === 'done';
-    b.firstChild.style.height = quiet ? '3px' : Math.max(4, s.rate / top * 100) + '%';
-    b.className = s.email === cur ? 'on' : '';
-    b.title = `${s.name}: ${quiet ? 'ησυχία' : perMonth(s) + ' τον μήνα'}`;
-    b.setAttribute('aria-label', b.title);
+/* Η θάλασσα: οι αποστολείς μοιράζονται σε κύματα και κάθε απεγγραφή τα χαμηλώνει. */
+let swell = [], seaFrame;
+function renderSea() {
+  const waves = Math.max(5, Math.min(16, Math.round(innerWidth / 80))), full = Array(waves).fill(0), loud = Array(waves).fill(0);
+  [...scan.senders].sort((a, b) => hash(a.email) - hash(b.email)).forEach((s, i) => {
+    full[i % waves] += s.rate;
+    if (stateOf(s) === 'active') loud[i % waves] += s.rate;
+  });
+  const top = Math.max(...full) || 1, goal = loud.map(v => v / top), still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const from = swell.length === waves ? swell : Array(waves).fill(0), t0 = performance.now();
+  cancelAnimationFrame(seaFrame);
+  const frame = t => {
+    const p = still ? 1 : Math.min(1, Math.max(0, (t - t0) / 1100)), ease = 1 - (1 - p) ** 3;
+    swell = goal.map((g, i) => from[i] + (g - from[i]) * ease);
+    drawSea();
+    if (p < 1) seaFrame = requestAnimationFrame(frame);
+  };
+  if (still || goal.some((g, i) => Math.abs(g - from[i]) > .001)) frame(t0);
+}
+function drawSea() {
+  const k = swell.length, N = 160;
+  // [ύψος επιφάνειας, ένταση, μετατόπιση] από το βάθος προς τα εμπρός
+  [[46, 42, .62], [56, 36, .3], [70, 32, 0]].forEach(([base, gain, shift], layer) => {
+    let d = 'M0,100';
+    for (let j = 0; j <= N; j++) {
+      const x = j / N * k + shift - .5;
+      let y = .035 * Math.sin(x * 2.3 + layer * 2);
+      for (let i = -1; i <= k; i++) y += swell[(i + k) % k] * Math.exp(-(((x - i) / .48) ** 2));
+      d += `L${(j / N * 1000).toFixed(1)},${(base - gain * Math.min(1, y)).toFixed(2)}`;
+    }
+    $('sea').children[layer].setAttribute('d', d + 'L1000,100Z');
   });
 }
 
@@ -198,7 +224,7 @@ function render() {
   const sum = l => Math.round(l.reduce((a, s) => a + s.rate, 0));
   if (!busy) {
     $('title').textContent = noisy.length ? `${n(noisy.length, 'αποστολέας', 'αποστολείς')} σου ${noisy.length === 1 ? 'στέλνει' : 'στέλνουν'} ${sum(noisy)} email τον μήνα` : scan.at ? 'Ησυχία. Κανείς δεν σε ενοχλεί.' : 'Δες ποιος γεμίζει το Gmail σου';
-    $('sub').textContent = quiet.length ? `Γλίτωσες ήδη περίπου ${sum(quiet)} τον μήνα.` : noisy.length ? 'Κάθε μπάρα είναι ένας αποστολέας. Με την απεγγραφή, η μπάρα του πέφτει.' : '';
+    $('sub').textContent = quiet.length ? `Γλίτωσες ήδη περίπου ${sum(quiet)} τον μήνα.` : noisy.length ? 'Με κάθε απεγγραφή η θάλασσα ηρεμεί.' : '';
     if (scan.capped) $('sub').textContent += ' Σαρώθηκαν τα 3.000 πιο πρόσφατα email.';
   }
   $('mode').textContent = live ? 'Συνδεδεμένο Gmail' : 'Demo, φανταστικά δεδομένα';
@@ -213,11 +239,11 @@ function render() {
   const never = list.filter(s => unreadPct(s) >= 90), mails = chosen.reduce((a, s) => a + s.ids.length, 0);
   $('bulk').hidden = view !== 'active' || !list.length;
   $('bulk').replaceChildren(h('label', {}, all_, chosen.length ? n(chosen.length, 'επιλεγμένος', 'επιλεγμένοι') : 'Επιλογή όλων'),
-    ...(chosen.length ? [
+    ...(chosen.length ? [h('div', { class: 'dock', role: 'group', 'aria-label': 'Ενέργειες για τους επιλεγμένους' },
       h('button', { id: 'b-unsub', class: 'main', onclick: () => act('unsub', chosen) }, 'Απεγγραφή'),
       h('button', { id: 'b-trash', class: 'red', disabled: !mails, onclick: () => act('trash', chosen) }, `Διαγραφή ${mails}`),
       h('button', { id: 'b-block', onclick: () => act('block', chosen) }, 'Μπλόκαρε'),
-      h('button', { id: 'b-keep', onclick: () => act('keep', chosen) }, 'Κράτα'),
+      h('button', { id: 'b-keep', onclick: () => act('keep', chosen) }, 'Κράτα')),
     ] : never.length ? [h('button', { id: 'b-never', onclick: () => { sel = new Set(never.map(s => s.email)); render(); } }, `Διάλεξε όσους δεν ανοίγω (${never.length})`)] : []));
 
   const empty = { active: ['Τίποτα εδώ', 'Δεν υπάρχει ενεργός αποστολέας σε αυτή την περίοδο.'], done: ['Κανείς ακόμα', 'Όσοι απεγγράφεις ή μπλοκάρεις εμφανίζονται εδώ.'], kept: ['Κανείς ακόμα', 'Κράτησε όσους σου αρέσουν και δεν θα τους ξαναδείς στους ενεργούς.'] }[view];
@@ -225,7 +251,7 @@ function render() {
   $('list').replaceChildren(...(list.length ? list.map(row) : [h('div', { class: 'empty' },
     h('h2', {}, busy ? 'Σάρωση…' : searching ? 'Δεν βρέθηκε αποστολέας' : empty[0]), h('p', {}, busy ? 'Οι αποστολείς εμφανίζονται μόλις τελειώσει.' : searching ? 'Δοκίμασε άλλο όνομα ή διεύθυνση.' : empty[1]))]));
   renderDetail(list);
-  renderNoise();
+  renderSea();
   if (focus && document.activeElement?.id !== focus) $(focus)?.focus({ preventScroll: true });
 }
 
@@ -306,6 +332,7 @@ $('rescan').onclick = rescan;
 $('months').onchange = rescan;
 $('search').oninput = () => { sel.clear(); render(); };
 $('sort').onchange = render;
+addEventListener('resize', renderSea);
 addEventListener('keydown', e => { if (e.key === 'Escape') $('detail').classList.remove('open'); });
 
 if (EXT || WEB) {

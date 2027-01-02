@@ -1,7 +1,7 @@
 // Φορτώνει πριν από τη σελίδα, ώστε να μην αναβοσβήνει λάθος θέμα.
 // light = Αιγαίο, dark = Νύχτα. Χωρίς επιλογή ακολουθεί τη συσκευή.
 (() => {
-  const KEY = 'isychia.theme', HEAD = { light: '#0f4c6e', dark: '#1e1b45' };
+  const KEY = 'isychia.theme', HEAD = { light: '#e2f0f5', dark: '#25215a' };
   const root = document.documentElement, device = matchMedia('(prefers-color-scheme: dark)');
   const auto = () => device.matches ? 'dark' : 'light';
   const now = () => root.dataset.theme || auto();

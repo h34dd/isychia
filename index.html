@@ -6,7 +6,7 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self'; manifest-src 'self'; connect-src https:; base-uri 'none'; form-action 'none'">
 <meta name="isychia-mode" content="web">
 <meta name="robots" content="noindex">
-<meta name="theme-color" content="#0f4c6e">
+<meta name="theme-color" content="#e2f0f5">
 <meta name="apple-mobile-web-app-title" content="Ησυχία">
 <link rel="manifest" href="app.webmanifest">
 <link rel="icon" href="icons/192.png">
@@ -21,18 +21,19 @@
     <strong class="logo"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M3 6h4v20H3zM10 12h4v14h-4zM17 19h4v7h-4z"/><path class="last" d="M24 24h6v2h-6z"/></svg>Ησυχία</strong>
     <span id="mode"></span>
     <button id="theme" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zm0 2v14a7 7 0 0 1 0-14z"/></svg></button>
-    <button id="connect" class="ink"></button>
+    <button id="connect"></button>
   </div>
   <div class="wrap">
     <h1 id="title">Φόρτωση…</h1>
     <p id="sub"></p>
   </div>
-  <div id="noise" class="wrap" role="group" aria-label="Email τον μήνα ανά αποστολέα"></div>
+  <svg id="sea" viewBox="0 0 1000 100" preserveAspectRatio="none" aria-hidden="true"><path/><path/><path/></svg>
 </header>
-<main class="wrap">
+<main>
+<div class="wrap">
   <div class="tools">
     <nav id="tabs" aria-label="Προβολή"></nav>
-    <input id="search" type="search" placeholder="Αναζήτηση αποστολέα" aria-label="Αναζήτηση αποστολέα">
+    <input id="search" type="search" placeholder="Αναζήτηση" aria-label="Αναζήτηση αποστολέα">
     <select id="sort" aria-label="Ταξινόμηση">
       <option value="rate">Πιο συχνοί</option><option value="unread">Λιγότερο ανοιγμένοι</option><option value="last">Πιο πρόσφατοι</option>
     </select>
@@ -41,11 +42,11 @@
     </select>
     <button id="rescan">Νέα σάρωση</button>
   </div>
-  <div id="bulk"></div>
   <div class="cols">
-    <section id="list" aria-label="Αποστολείς"></section>
+    <div><div id="bulk"></div><section id="list" aria-label="Αποστολείς"></section></div>
     <aside id="detail" aria-label="Λεπτομέρειες αποστολέα"></aside>
   </div>
+</div>
 </main>
 <div id="toast" role="status"></div>
 <dialog id="setup" aria-labelledby="setup-h">
