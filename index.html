@@ -6,19 +6,21 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self'; manifest-src 'self'; connect-src https:; base-uri 'none'; form-action 'none'">
 <meta name="isychia-mode" content="web">
 <meta name="robots" content="noindex">
-<meta name="theme-color" content="#ffd42a">
+<meta name="theme-color" content="#0f4c6e">
 <meta name="apple-mobile-web-app-title" content="Ησυχία">
 <link rel="manifest" href="app.webmanifest">
 <link rel="icon" href="icons/192.png">
 <link rel="apple-touch-icon" href="icons/180.png">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="app.css">
+<script src="theme.js"></script>
 </head>
 <body>
 <header>
   <div class="top wrap">
-    <strong class="logo"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M3 6h4v20H3zM10 12h4v14h-4zM17 19h4v7h-4zM24 24h6v2h-6z"/></svg>Ησυχία</strong>
+    <strong class="logo"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M3 6h4v20H3zM10 12h4v14h-4zM17 19h4v7h-4z"/><path class="last" d="M24 24h6v2h-6z"/></svg>Ησυχία</strong>
     <span id="mode"></span>
+    <button id="theme" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zm0 2v14a7 7 0 0 1 0-14z"/></svg></button>
     <button id="connect" class="ink"></button>
   </div>
   <div class="wrap">

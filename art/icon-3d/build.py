@@ -9,9 +9,9 @@ import bpy, bmesh
 from mathutils import Vector
 
 OUT = Path(__file__).resolve().parent
-SAMPLES = int(sys.argv[1]) if len(sys.argv) > 1 and sys.argv[1].isdigit() else 64
+SAMPLES = int(sys.argv[1]) if len(sys.argv) > 1 and sys.argv[1].isdigit() else 40
 SIZE = int(sys.argv[2]) if len(sys.argv) > 2 and sys.argv[2].isdigit() else 1024
-# x, top, height in the pixels of icons/512.png; every bar is 56 wide and stands on y=384
+# x, top, height in the pixels of the original flat 512 px icon; every bar is 56 wide and stands on y=384
 BARS = [(112, 128, 256), (192, 208, 176), (272, 296, 88), (352, 360, 24)]
 WIDTH, TILE_DEPTH, BAR_DEPTH = .56, .62, .62
 
@@ -61,18 +61,19 @@ def rounded_square(half, r, steps=20):
             for a in (math.pi / 2 * (q + i / steps) for i in range(steps + 1))]
 
 
-yellow = material('Yellow', 'ffd42a', .42, .25)
-black = material('Black', '1b1a17', .4, .12)
-next(n for n in black.node_tree.nodes if n.type == 'BSDF_PRINCIPLED').inputs['Specular IOR Level'].default_value = .3
-tile = slab('Tile', rounded_square(2.56, 1.0), TILE_DEPTH, 0, .11, yellow)
+sea = material('Aegean blue', '06415f', .5, .08)
+next(n for n in sea.node_tree.nodes if n.type == 'BSDF_PRINCIPLED').inputs['Specular IOR Level'].default_value = .2
+pale = material('Pale', 'd3e8ef', .4, .12)
+terracotta = material('Terracotta', 'e8714a', .4, .12)
+tile = slab('Tile', rounded_square(2.56, 1.0), TILE_DEPTH, 0, .11, sea)
 bars = []
 for i, (x, top, h) in enumerate(BARS, 1):
     x0, z1 = (x - 256) / 100, (256 - top) / 100
     z0 = z1 - h / 100
     bars.append(slab(f'Bar {i}', [(x0, z0), (x0 + WIDTH, z0), (x0 + WIDTH, z1), (x0, z1)],
-                     .02, -BAR_DEPTH, .045, black))
+                     .02, -BAR_DEPTH, .045, terracotta if i == len(BARS) else pale))
 # Endless backing, used only by the full-bleed app icon
-wall = slab('Wall', [(-9, -9), (9, -9), (9, 9), (-9, 9)], .3, 0, .01, yellow)
+wall = slab('Wall', [(-9, -9), (9, -9), (9, 9), (-9, 9)], .3, 0, .01, sea)
 
 
 def look_at(ob, target):
@@ -115,7 +116,7 @@ icon_cam = camera('App icon view', (4.2, -14, 4.2), (.04, -.3, 0), type='ORTHO',
 scene.render.engine = 'CYCLES'
 scene.cycles.samples = SAMPLES
 scene.cycles.use_denoising = True
-scene.view_settings.view_transform = 'Standard'  # keep the brand yellow
+scene.view_settings.view_transform = 'Standard'  # keep the brand colours
 scene.view_settings.exposure = .3
 scene.render.resolution_x = scene.render.resolution_y = SIZE
 scene.render.image_settings.file_format = 'PNG'
